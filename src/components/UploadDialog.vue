@@ -1,5 +1,5 @@
 <script setup>
-// 엑셀 업로드(관리 > 등록과 면접자 목록이 같이 쓴다): 파일 고르기 → 결과(성공 수, 실패 행 목록).
+// 엑셀 업로드(관리 > 등록과 지원자 목록이 같이 쓴다): 파일 고르기 → 결과(성공 수, 실패 행 목록).
 // 파일을 여러 개 고를 수 있다. 백엔드는 요청 한 번에 파일 하나를 받으므로(API 명세 POST /recruitments/{id}/uploads),
 // 고른 순서대로 하나씩 올리고 파일마다 결과를 보여 준다. 한 파일이 실패해도 나머지는 계속 올린다.
 // 실패 행은 행 번호·열·값·이유를 그대로 보여 준다.
@@ -86,7 +86,7 @@ function close() {
 </script>
 
 <template>
-  <Modal title="면접자 엑셀 업로드" :wide="!!jobs" @close="close">
+  <Modal title="지원자 엑셀 업로드" :wide="!!jobs" @close="close">
     <!-- 1. 파일 고르기 -->
     <div v-if="!jobs" class="space-y-3">
       <label
@@ -99,7 +99,7 @@ function close() {
         <input type="file" accept=".xlsx,.xls" multiple class="sr-only" @change="pick($event.target.files); $event.target.value = ''" />
         <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-sunken text-sub"><UploadCloud :size="24" /></span>
         <p class="font-semibold">{{ files.length ? '파일을 더 끌어다 놓거나 눌러서 더하세요' : '엑셀 파일을 끌어다 놓거나 눌러서 고르세요' }}</p>
-        <p class="text-[0.86rem] text-sub">여러 파일을 한 번에 고를 수 있습니다 · 한 파일에 면접자 여러 명 · 첫 행은 열 이름</p>
+        <p class="text-[0.86rem] text-sub">여러 파일을 한 번에 고를 수 있습니다 · 한 파일에 지원자 여러 명 · 첫 행은 열 이름</p>
       </label>
 
       <ul v-if="files.length" class="max-h-44 divide-y divide-line overflow-y-auto rounded-md border border-line">

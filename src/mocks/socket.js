@@ -80,7 +80,7 @@ export class MockRoomSocket {
     this.emit({ type: 'followup.suggested', basedOnSeq, items })
   }
 
-  /** 대본 한 문장: 받아 적기 → 다듬기·화자 구분 → (면접관이면) 질문 찾기 → (지원자면) 꼬리질문 */
+  /** 대본 한 문장: 받아 적기 → 다듬기·화자 구분 → (면접위원이면) 질문 찾기 → (지원자면) 꼬리질문 */
   next() {
     if (!this.running) return
     if (this.index >= this.script.length) {

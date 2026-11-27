@@ -1,7 +1,7 @@
 <script setup>
 // 왼쪽: 준비된 질문을 한 목록에 출처 순서대로 보여 준다(이력서 → JD → 질문 은행 → 추가).
 // 출처가 바뀌는 자리에 작은 구역 제목이 있고, 스크롤해도 지금 구역의 제목이 위에 붙어 있다.
-// 면접관이 질문을 말하면 자동으로 "물음" 표시가 붙고, 손으로도 바꿀 수 있다.
+// 면접위원이 질문을 말하면 자동으로 "물음" 표시가 붙고, 손으로도 바꿀 수 있다.
 import { computed, nextTick, ref, watch } from 'vue'
 import { Check, ListChecks, Plus } from 'lucide-vue-next'
 

@@ -26,6 +26,13 @@ export const recruitmentApi = {
   list: (track) => http.get('/recruitments', { track }),
   get: (id) => http.get(`/recruitments/${id}`),
   jobs: (id) => http.get(`/recruitments/${id}/jobs`),
+  // 방 배치(11/25 회의 반영). API 명세에 아직 없어 가짜 데이터로 돌 때만 답한다
+  rooms: (id) => http.get(`/recruitments/${id}/rooms`),
+  addRoom: (id, body) => http.post(`/recruitments/${id}/rooms`, body),
+  patchRoom: (id, placeId, body) => http.patch(`/recruitments/${id}/rooms/${placeId}`, body),
+  removeRoom: (id, placeId) => http.del(`/recruitments/${id}/rooms/${placeId}`),
+  // 면접을 방에 넣거나 옮긴다. placeId 가 null 이면 방에서 뺀다
+  placeInterview: (interviewId, placeId) => http.put(`/interviews/${interviewId}/place`, { placeId }),
 }
 
 export const candidateApi = {

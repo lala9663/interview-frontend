@@ -1,5 +1,5 @@
 <script setup>
-// 면접 전: 면접관이 2~3분 안에 읽는 사전 리포트(요약)와 준비된 질문.
+// 면접 전: 면접위원이 2~3분 안에 읽는 사전 리포트(요약)와 준비된 질문.
 // 자기소개를 시켜 놓고 이력서를 읽던 시간을 대신한다.
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -100,7 +100,7 @@ async function hide(q) {
           <p class="flex items-center gap-2 font-semibold text-brand"><RefreshCw :size="16" class="animate-spin" />이력서를 읽고 요약하는 중입니다…</p>
           <div v-for="n in 5" :key="n" class="h-4 animate-pulse rounded bg-sunken" :style="{ width: `${95 - n * 9}%` }" />
         </div>
-        <EmptyState v-else-if="!briefing?.summary" title="아직 사전 리포트가 없습니다" hint="이력서와 JD를 읽고 면접관 시점으로 요약합니다. 30초쯤 걸립니다.">
+        <EmptyState v-else-if="!briefing?.summary" title="아직 사전 리포트가 없습니다" hint="이력서와 JD를 읽고 면접위원 시점으로 요약합니다. 30초쯤 걸립니다.">
           <template #icon><Sparkles :size="22" /></template>
           <button class="btn btn-primary" :disabled="generating" @click="generate('ALL')"><Sparkles :size="16" />사전 리포트 만들기</button>
         </EmptyState>

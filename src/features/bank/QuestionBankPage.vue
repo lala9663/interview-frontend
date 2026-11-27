@@ -1,5 +1,5 @@
 <script setup>
-// 질문 은행: 직무별로 자주 쓰는 질문. 사전 질문 생성과, 면접 중 "면접관의 말" 판정에 함께 쓰인다.
+// 질문 은행: 직무별로 자주 쓰는 질문. 사전 질문 생성과, 면접 중 "면접위원의 말" 판정에 함께 쓰인다.
 import { onMounted, ref, watch } from 'vue'
 import { Library, Plus, Search, Trash2 } from 'lucide-vue-next'
 import Modal from '@/components/Modal.vue'
@@ -63,7 +63,7 @@ async function remove(row) {
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="h-page">질문 은행</h1>
-        <p class="text-[0.9rem] text-sub">면접 중에 면접관이 여기 있는 질문을 말하면 자동으로 알아봅니다 · {{ rows.length }}개</p>
+        <p class="text-[0.9rem] text-sub">면접 중에 면접위원이 여기 있는 질문을 말하면 자동으로 알아봅니다 · {{ rows.length }}개</p>
       </div>
       <button v-if="auth.isAdmin" class="btn btn-primary" @click="adding = true"><Plus :size="16" />질문 추가</button>
     </div>

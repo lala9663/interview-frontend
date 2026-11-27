@@ -1,5 +1,5 @@
 <script setup>
-// 관리 > 면접 페르소나(관리자 전용): 면접관에게 추천할 페르소나와 사용 여부를 정하고, 새 페르소나를 더하거나 고친다.
+// 관리 > 면접 페르소나(관리자 전용): 면접위원에게 추천할 페르소나와 사용 여부를 정하고, 새 페르소나를 더하거나 고친다.
 // 정해진 칸(질문 유형, 꼬리질문 유형, 어울리는 때, 지키는 것)으로만 받는다. 자유로운 글 한 덩어리로 받지 않는다.
 // 직접 만든 페르소나만 지울 수 있고, 기본 페르소나는 사용을 끈다.
 // 페르소나는 준비된 질문과 꼬리질문의 표현만 바꾼다. 평가 항목과 금지 질문 검사는 모든 페르소나에서 같다.
@@ -131,10 +131,10 @@ const setEnabled = (p, v) => change(p, { enabled: v }, v ? `${p.name}을(를) �
       <div class="space-y-4">
         <section class="card">
           <header class="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 class="h-sec">면접관에게 추천되는 순서</h2>
+            <h2 class="h-sec">면접위원에게 추천되는 순서</h2>
             <span class="badge" :class="recommended.length ? 'tone-brand' : 'tone-neutral'">{{ recommended.length }}</span>
           </header>
-          <p v-if="!recommended.length" class="px-4 py-4 text-[0.9rem] text-sub">추천으로 켠 페르소나가 없습니다. 면접관은 목록에서 직접 고릅니다.</p>
+          <p v-if="!recommended.length" class="px-4 py-4 text-[0.9rem] text-sub">추천으로 켠 페르소나가 없습니다. 면접위원은 목록에서 직접 고릅니다.</p>
           <ol v-else>
             <li v-for="(p, i) in recommended" :key="p.id" class="row-line flex items-start gap-3 px-4 py-2.5">
               <span class="mt-0.5 w-4 shrink-0 text-right text-[0.86rem] font-bold tabular-nums text-faint">{{ i + 1 }}</span>
@@ -169,7 +169,7 @@ const setEnabled = (p, v) => change(p, { enabled: v }, v ? `${p.name}을(를) �
         </label>
         <label class="block sm:col-span-2">
           <span class="label mb-1 block">어떻게 묻는가</span>
-          <textarea v-model="form.description" rows="2" class="input" maxlength="120" placeholder="면접관에게 보이는 한두 문장 설명. 예: 실제 사례를 하나 고르게 하고 그 사례만 끝까지 묻습니다." />
+          <textarea v-model="form.description" rows="2" class="input" maxlength="120" placeholder="면접위원에게 보이는 한두 문장 설명. 예: 실제 사례를 하나 고르게 하고 그 사례만 끝까지 묻습니다." />
         </label>
         <label class="block">
           <span class="label mb-1 block">질문 유형</span>
@@ -205,7 +205,7 @@ const setEnabled = (p, v) => change(p, { enabled: v }, v ? `${p.name}을(를) �
     </Modal>
 
     <Modal v-if="removing" :title="`${removing.name}을(를) 지울까요?`" @close="removing = null">
-      <p class="leading-relaxed text-sub">지우면 면접관의 선택 화면에서 사라집니다. 이 페르소나를 골랐던 면접은 기본 선택을 따릅니다.</p>
+      <p class="leading-relaxed text-sub">지우면 면접위원의 선택 화면에서 사라집니다. 이 페르소나를 골랐던 면접은 기본 선택을 따릅니다.</p>
       <template #footer>
         <button class="btn" :disabled="saving" @click="removing = null">취소</button>
         <button class="btn btn-danger" :disabled="saving" @click="remove">지우기</button>

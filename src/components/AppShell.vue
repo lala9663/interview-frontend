@@ -2,12 +2,12 @@
 // 로그인 뒤의 공통 틀: 왼쪽 좁은 메뉴 + 위쪽 채용 선택 줄. 면접 방과 로그인 화면은 이 틀을 쓰지 않는다(meta.bare).
 import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { CalendarClock, Users, GitBranch, Library, LayoutDashboard, Moon, Sun, LogOut, FlaskConical } from 'lucide-vue-next'
+import { CalendarClock, DoorOpen, Users, GitBranch, Library, LayoutDashboard, Moon, Sun, LogOut, FlaskConical } from 'lucide-vue-next'
 import SystemStatusChip from './SystemStatusChip.vue'
 import { useAuth } from '@/stores/auth.js'
 import { useUi } from '@/stores/ui.js'
 import { isMock } from '@/api/http.js'
-import { has } from '@/lib/features.js'
+import { has, hideStatus } from '@/lib/features.js'
 import { TRACK } from '@/lib/labels.js'
 import { initials } from '@/lib/format.js'
 
@@ -23,15 +23,17 @@ const router = useRouter()
 // admin: true인 메뉴는 관리자에게만 보인다.
 const allNav = [
   { to: { name: 'today' }, label: '오늘', icon: CalendarClock, match: ['today', 'prep', 'review'] },
-  { to: { name: 'candidates' }, label: '면접자', icon: Users, match: ['candidates', 'candidate'] },
+  { to: { name: 'candidates' }, label: '지원자', icon: Users, match: ['candidates', 'candidate'] },
+  { to: { name: 'room-plan' }, label: '방 배치', icon: DoorOpen, match: ['room-plan'], feature: 'feedback1125' },
   { to: { name: 'pipeline' }, label: '진행 현황', icon: GitBranch, match: ['pipeline'], feature: 'pipeline' },
   { to: { name: 'bank' }, label: '질문 은행', icon: Library, match: ['bank'], feature: 'questionBank' },
   { to: { name: has('operations') ? 'admin' : 'admin-setup' }, label: '관리', icon: LayoutDashboard, match: ['admin', 'admin-setup', 'admin-quality', 'admin-interviewers', 'admin-calendar', 'admin-personas', 'admin-models', 'admin-system'], admin: true },
 ]
 // feature 가 있는 메뉴는 주차별 목업에서 그 주차부터 보인다(lib/features.js)
-const nav = computed(() => allNav.filter((item) => (!item.admin || auth.isAdmin) && (!item.feature || has(item.feature))))
+// 11/25 회의: 신입은 면접의 상태를 관리하지 않으므로 진행 현황 메뉴를 보여 주지 않는다
+const nav = computed(() => allNav.filter((item) => (!item.admin || auth.isAdmin) && (!item.feature || has(item.feature)) && !(item.feature === 'pipeline' && hideStatus(ui.track))))
 const active = (item) => item.match.includes(route.name)
-// 신입/경력 탭은 목록 화면에서만 보인다. 면접 한 건의 화면(면접 전·후, 면접자 상세)에서는 숨긴다.
+// 신입/경력 탭은 목록 화면에서만 보인다. 면접 한 건의 화면(면접 전·후, 지원자 상세)에서는 숨긴다.
 const showTrackTabs = computed(() => ['today', 'candidates', 'pipeline'].includes(route.name) || String(route.name).startsWith('admin'))
 const TRACK_TAB = { NEW_GRAD: '신입 공채', EXPERIENCED: '경력 채용' }
 
@@ -108,7 +110,7 @@ async function logout() {
             <span class="flex h-8 w-8 items-center justify-center rounded-full bg-sunken text-[0.86rem] font-bold text-sub">{{ initials(auth.user?.name) }}</span>
             <div class="leading-tight">
               <p class="text-[0.9rem] font-semibold">{{ auth.user?.name }}</p>
-              <p class="text-[0.76rem] text-faint">{{ auth.user?.department }} · {{ auth.isAdmin ? '관리자' : '면접관' }}</p>
+              <p class="text-[0.76rem] text-faint">{{ auth.user?.department }} · {{ auth.isAdmin ? '관리자' : '면접위원' }}</p>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { useAuth } from '@/stores/auth.js'
 import { useUi } from '@/stores/ui.js'
 import { usePolling } from '@/lib/poll.js'
 import { hm, isToday, md, mdhm } from '@/lib/format.js'
+import { hideStatus, noEvaluation } from '@/lib/features.js'
 import { INTERVIEW_STATUS, INTERVIEW_TYPE, JOB_STATUS, TRACK, labelOf } from '@/lib/labels.js'
 
 const auth = useAuth()
@@ -42,15 +43,15 @@ const next = computed(() => todays.value.find((i) => i.status === 'IN_PROGRESS')
 const stats = computed(() => [
   { label: '오늘 면접', value: todays.value.length, tone: 'text-ink' },
   { label: '진행 중', value: todays.value.filter((i) => i.status === 'IN_PROGRESS').length, tone: 'text-live' },
-  { label: '평가 대기', value: toEvaluate.value.length, tone: 'text-warn' },
-  { label: '완료', value: todays.value.filter((i) => i.status === 'DONE').length, tone: 'text-ok' },
+  ...(noEvaluation ? [] : [{ label: '평가 대기', value: toEvaluate.value.length, tone: 'text-warn' }]),
+  { label: '완료', value: todays.value.filter((i) => i.status === 'DONE' || (noEvaluation && i.status === 'EVALUATING')).length, tone: 'text-ok' },
 ])
 
 function go(it) {
   if (it.status === 'EVALUATING' || it.status === 'DONE') router.push({ name: 'review', params: { id: it.id } })
   else router.push({ name: 'prep', params: { id: it.id } })
 }
-const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하기', EVALUATING: '평가하기', DONE: '보고서 보기' })[it.status] || '열기'
+const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하기', EVALUATING: noEvaluation ? '보고서 보기' : '평가하기', DONE: '보고서 보기' })[it.status] || '열기'
 </script>
 
 <template>
@@ -88,7 +89,7 @@ const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하
           <p class="mt-0.5 flex items-center gap-1.5 text-[0.9rem] text-sub">
             <FileText :size="15" /> 사전 리포트
             <StatusBadge :map="JOB_STATUS" :value="next.briefingStatus" />
-            <span class="text-faint">· 면접관 {{ next.interviewers.map((x) => x.name).join(', ') }}</span>
+            <span class="text-faint">· 면접위원 {{ next.interviewers.map((x) => x.name).join(', ') }}</span>
           </p>
         </div>
         <div class="flex gap-2">
@@ -106,7 +107,7 @@ const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하
           <span class="text-[0.86rem] text-faint">{{ todays.length }}건</span>
         </header>
         <div v-if="loading" class="space-y-2 py-3"><div v-for="n in 4" :key="n" class="h-14 animate-pulse rounded-md bg-sunken" /></div>
-        <EmptyState v-else-if="!todays.length" title="오늘 예정된 면접이 없습니다" hint="관리자가 관리 > 등록 · 매칭에서 면접자를 올리고 면접관 매칭을 실행하면 여기에 보입니다.">
+        <EmptyState v-else-if="!todays.length" title="오늘 예정된 면접이 없습니다" hint="관리자가 관리 > 등록 · 매칭에서 지원자를 올리고 면접위원 매칭을 실행하면 여기에 보입니다.">
           <template #icon><CalendarClock :size="22" /></template>
         </EmptyState>
         <ul v-else>
@@ -115,9 +116,9 @@ const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하
               <span class="w-14 text-[1.05rem] font-bold tabular-nums" :class="it.status === 'DONE' ? 'text-faint' : ''">{{ hm(it.scheduledAt) }}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold">{{ it.candidate.name }} <span class="font-normal text-sub">· {{ it.candidate.jobTitle }}</span></span>
-                <span class="text-[0.84rem] text-faint">{{ labelOf(TRACK, it.track) }} · {{ labelOf(INTERVIEW_TYPE, it.type) }} · {{ it.mode === 'ONLINE' ? '화상' : '대면' }}</span>
+                <span class="text-[0.84rem] text-faint">{{ labelOf(TRACK, it.track) }} · {{ labelOf(INTERVIEW_TYPE, it.type) }} · {{ it.mode === 'ONLINE' ? '화상' : '대면' }}<template v-if="it.place"> · {{ it.place.roomCode }} {{ it.place.roomName }} {{ it.place.orderNo }}번</template></span>
               </span>
-              <StatusBadge :map="INTERVIEW_STATUS" :value="it.status" dot />
+              <StatusBadge v-if="!hideStatus(it.track) || it.status === 'IN_PROGRESS'" :map="INTERVIEW_STATUS" :value="it.status" dot />
               <span class="flex w-[104px] items-center justify-end gap-1 text-[0.88rem] font-semibold text-brand">{{ action(it) }}<ArrowRight :size="15" /></span>
             </button>
           </li>
@@ -125,7 +126,7 @@ const action = (it) => ({ IN_PROGRESS: '면접 방으로', SCHEDULED: '준비하
       </section>
 
       <div class="space-y-5">
-        <section>
+        <section v-if="!noEvaluation">
           <header class="flex items-center justify-between border-b border-line px-2 pb-2.5">
             <h2 class="h-sec">평가를 기다리는 면접</h2>
             <span class="badge tone-warn">{{ toEvaluate.length }}</span>

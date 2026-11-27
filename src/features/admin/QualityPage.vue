@@ -60,30 +60,30 @@ const empty = computed(() => d.value && !d.value.endedInterviewCount)
 
     <div v-if="loading && !d" class="grid gap-4 lg:grid-cols-2"><div v-for="n in 4" :key="n" class="h-44 animate-pulse rounded-lg bg-sunken" /></div>
     <div v-else-if="empty" class="card">
-      <EmptyState title="아직 끝난 면접이 없습니다" hint="면접이 끝나고 면접관 평가가 제출되면 AI 결과와 비교한 수치가 여기에 쌓입니다."><template #icon><Gauge :size="22" /></template></EmptyState>
+      <EmptyState title="아직 끝난 면접이 없습니다" hint="면접이 끝나고 면접위원 평가가 제출되면 AI 결과와 비교한 수치가 여기에 쌓입니다."><template #icon><Gauge :size="22" /></template></EmptyState>
     </div>
     <template v-else-if="d">
-      <!-- AI 점수 vs 면접관 점수 -->
+      <!-- AI 점수 vs 면접위원 점수 -->
       <section class="card">
         <header class="border-b border-line px-4 py-3">
-          <h2 class="h-sec">AI 참고 점수와 면접관 점수의 차이</h2>
-          <p class="text-[0.84rem] text-sub">면접 × 평가 항목 {{ d.scoreGap.comparedCount }}쌍 비교. 면접관 점수는 제출된 평가의 평균입니다.</p>
+          <h2 class="h-sec">AI 참고 점수와 면접위원 점수의 차이</h2>
+          <p class="text-[0.84rem] text-sub">면접 × 평가 항목 {{ d.scoreGap.comparedCount }}쌍 비교. 면접위원 점수는 제출된 평가의 평균입니다.</p>
         </header>
         <div class="grid gap-px bg-line sm:grid-cols-4">
           <div class="bg-surface px-4 py-3"><p class="label">평균 차이의 크기</p><p class="text-[1.7rem] font-bold tabular-nums">{{ num(d.scoreGap.meanAbsDiff) }}<span class="ml-1 text-[0.86rem] font-medium text-faint">점</span></p></div>
-          <div class="bg-surface px-4 py-3"><p class="label">방향 (AI − 면접관)</p><p class="text-[1.7rem] font-bold tabular-nums">{{ signed(d.scoreGap.meanDiff) }}</p><p class="text-[0.78rem] text-faint">{{ d.scoreGap.meanDiff > 0 ? 'AI가 후한 편' : d.scoreGap.meanDiff < 0 ? 'AI가 엄격한 편' : '' }}</p></div>
+          <div class="bg-surface px-4 py-3"><p class="label">방향 (AI − 면접위원)</p><p class="text-[1.7rem] font-bold tabular-nums">{{ signed(d.scoreGap.meanDiff) }}</p><p class="text-[0.78rem] text-faint">{{ d.scoreGap.meanDiff > 0 ? 'AI가 후한 편' : d.scoreGap.meanDiff < 0 ? 'AI가 엄격한 편' : '' }}</p></div>
           <div class="bg-surface px-4 py-3"><p class="label">1점 이내로 일치</p><p class="text-[1.7rem] font-bold tabular-nums">{{ pct(d.scoreGap.withinOneRate) }}</p></div>
           <div class="bg-surface px-4 py-3"><p class="label">AI가 점수를 낸 항목</p><p class="text-[1.7rem] font-bold tabular-nums">{{ pct(d.aiCoverage.rate) }}</p><p class="text-[0.78rem] text-faint">{{ d.aiCoverage.scored }}/{{ d.aiCoverage.expected }} · 나머지는 근거 부족</p></div>
         </div>
         <table v-if="d.scoreGap.byCriterion?.length" class="w-full border-t border-line">
-          <thead><tr class="border-b border-line"><th class="th">평가 항목</th><th class="th text-right">비교</th><th class="th text-right">AI 평균</th><th class="th text-right">면접관 평균</th><th class="th w-[32%]">차이 (← 엄격 · AI · 후함 →)</th><th class="th text-right">크기</th></tr></thead>
+          <thead><tr class="border-b border-line"><th class="th">평가 항목</th><th class="th text-right">비교</th><th class="th text-right">AI 평균</th><th class="th text-right">면접위원 평균</th><th class="th w-[32%]">차이 (← 엄격 · AI · 후함 →)</th><th class="th text-right">크기</th></tr></thead>
           <tbody>
             <tr v-for="c in d.scoreGap.byCriterion" :key="c.criterionCode" class="row-line">
               <td class="td font-medium">{{ c.criterionName }}</td>
               <td class="td text-right tabular-nums text-sub">{{ c.comparedCount }}</td>
               <td class="td text-right tabular-nums">{{ num(c.aiMean) }}</td>
               <td class="td text-right tabular-nums">{{ num(c.interviewerMean) }}</td>
-              <td class="td"><DivergingBar :value="c.meanDiff" :max="gapMax" :title="`AI ${num(c.aiMean)} / 면접관 ${num(c.interviewerMean)}`" /></td>
+              <td class="td"><DivergingBar :value="c.meanDiff" :max="gapMax" :title="`AI ${num(c.aiMean)} / 면접위원 ${num(c.interviewerMean)}`" /></td>
               <td class="td text-right tabular-nums text-sub">{{ num(c.meanAbsDiff) }}</td>
             </tr>
           </tbody>
@@ -123,14 +123,14 @@ const empty = computed(() => d.value && !d.value.endedInterviewCount)
               </tr>
             </tbody>
           </table>
-          <p class="border-t border-line px-4 py-2.5 text-[0.82rem] leading-relaxed text-sub">채택률이 낮으면 꼬리질문이 늦게 나오거나 쓸모가 적다는 뜻입니다. 자동 인식이 낮으면 면접관이 질문을 바꿔 말하는 경우가 많다는 뜻입니다.</p>
+          <p class="border-t border-line px-4 py-2.5 text-[0.82rem] leading-relaxed text-sub">채택률이 낮으면 꼬리질문이 늦게 나오거나 쓸모가 적다는 뜻입니다. 자동 인식이 낮으면 면접위원이 질문을 바꿔 말하는 경우가 많다는 뜻입니다.</p>
         </section>
 
         <!-- 화자 판정 -->
         <section class="card">
           <header class="border-b border-line px-4 py-3">
             <h2 class="h-sec">화자 판정</h2>
-            <p class="text-[0.84rem] text-sub">발화 {{ d.speaker.utteranceCount }}건이 어떤 근거로 면접관/지원자로 나뉘었는지</p>
+            <p class="text-[0.84rem] text-sub">발화 {{ d.speaker.utteranceCount }}건이 어떤 근거로 면접위원/지원자로 나뉘었는지</p>
           </header>
           <ul class="space-y-2 px-4 py-3">
             <li v-for="m in methods" :key="m.key" class="grid grid-cols-[96px_1fr_88px] items-center gap-3 text-[0.9rem]" :title="`${m.label}: ${m.count}건`">

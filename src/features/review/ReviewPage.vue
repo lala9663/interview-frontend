@@ -16,7 +16,7 @@ import { useAuth } from '@/stores/auth.js'
 import { usePolling } from '@/lib/poll.js'
 import { REPORT_BASIS, labelOf, toneOf } from '@/lib/labels.js'
 import { ago } from '@/lib/format.js'
-import { has, liveLocked } from '@/lib/features.js'
+import { has, liveLocked, noEvaluation } from '@/lib/features.js'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
 const ui = useUi()
@@ -29,7 +29,9 @@ const criteria = ref([])
 const utterances = ref([])
 const questions = ref([])
 const tab = ref('report')
-// 11/18 회의 반영: AI 점수와 등급은 면접관에게 보이지 않고 채용 담당자(관리자)만 본다. 면접관이 AI 점수에 맞춰 평가할 수 있어서다.
+// 11/25 회의 반영: 평가는 이 시스템에서 받지 않는다. 면접 중에 적은 메모만 보여 준다
+const memo = ref('')
+// 11/18 회의 반영: AI 점수와 등급은 면접위원에게 보이지 않고 채용 담당자(관리자)만 본다. 면접위원이 AI 점수에 맞춰 평가할 수 있어서다.
 const hrOnlyAi = has('feedback1118')
 const showAi = has('aiEvaluation') && (!hrOnlyAi || auth.isAdmin)
 // 실시간 기능이 잠긴 면접(신입 대면)은 대화 기록이 없어 보고서와 AI 평가가 없다
@@ -77,6 +79,7 @@ async function load() {
   criteria.value = cs.items
   questions.value = qs.items
   await Promise.all([loadAi(), loadTalk()])
+  if (noEvaluation) memo.value = (await interviewApi.myEvaluation(props.id).catch(() => null))?.memo || ''
 }
 onMounted(() => load().catch((e) => ui.fail(e)))
 // 초안을 기다리는 동안은 자주, 보정본을 기다리는 동안은 천천히 확인한다
@@ -105,7 +108,7 @@ const evidence = (seqs) => utterances.value.filter((u) => seqs?.includes(u.seq))
 
     <QuestionFeedback v-if="hrOnlyAi && interview.roomStatus === 'ENDED'" :interview-id="id" :questions="questions" />
 
-    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div class="grid items-start gap-4" :class="noEvaluation && !memo ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px]'">
       <section class="card min-w-0">
         <div class="flex items-center justify-between border-b border-line px-2">
           <div class="flex" role="tablist">
@@ -124,10 +127,10 @@ const evidence = (seqs) => utterances.value.filter((u) => seqs?.includes(u.seq))
         <div v-show="tab === 'report'" class="p-5">
           <div v-if="reportRunning && !reportReady" class="space-y-3">
             <p class="flex items-center gap-2 font-semibold text-brand"><RefreshCw :size="16" class="animate-spin" />보고서를 만드는 중입니다…</p>
-            <p class="text-[0.9rem] text-sub">{{ interview.track === 'NEW_GRAD' ? '보통 1~2분 안에 초안이 나옵니다. 그동안 오른쪽에서 평가를 적어 두세요.' : '상세 보고서는 시간이 걸립니다. 다른 화면으로 가도 계속 만들어집니다.' }}</p>
+            <p class="text-[0.9rem] text-sub">{{ interview.track === 'NEW_GRAD' ? noEvaluation ? '보통 1~2분 안에 초안이 나옵니다.' : '보통 1~2분 안에 초안이 나옵니다. 그동안 오른쪽에서 평가를 적어 두세요.' : '상세 보고서는 시간이 걸립니다. 다른 화면으로 가도 계속 만들어집니다.' }}</p>
             <div v-for="n in 6" :key="n" class="h-4 animate-pulse rounded bg-sunken" :style="{ width: `${96 - n * 8}%` }" />
           </div>
-          <EmptyState v-else-if="locked" title="이 면접은 보고서를 만들지 않습니다" hint="실시간 녹음을 쓰지 않는 면접이라 대화 기록이 없습니다. 오른쪽에서 평가를 적어 주세요.">
+          <EmptyState v-else-if="locked" title="이 면접은 보고서를 만들지 않습니다" :hint="noEvaluation ? '실시간 녹음을 쓰지 않는 면접이라 대화 기록이 없습니다.' : '실시간 녹음을 쓰지 않는 면접이라 대화 기록이 없습니다. 오른쪽에서 평가를 적어 주세요.'">
             <template #icon><Lock :size="22" /></template>
           </EmptyState>
           <EmptyState v-else-if="!reportReady" title="아직 보고서가 없습니다" :hint="report?.status === 'FAILED' ? '보고서를 만들지 못했습니다. 다시 시도해 주세요.' : '면접이 끝나면 대화 내용으로 보고서를 만듭니다.'">
@@ -139,7 +142,7 @@ const evidence = (seqs) => utterances.value.filter((u) => seqs?.includes(u.seq))
               <RefreshCw :size="15" class="animate-spin" />실시간 전사로 만든 초안입니다. 녹취를 다시 정리한 보정본이 준비되면 자동으로 바뀝니다.
             </p>
             <ReportView :content="report.content" @jump="jump" />
-            <p class="mt-5 border-t border-line pt-3 text-[0.8rem] text-faint">AI가 만든 참고 자료입니다. 합격 여부는 면접관이 판단합니다. · {{ report.model }}</p>
+            <p class="mt-5 border-t border-line pt-3 text-[0.8rem] text-faint">AI가 만든 참고 자료입니다. 합격 여부는 면접위원이 판단합니다. · {{ report.model }}</p>
           </template>
         </div>
 
@@ -162,7 +165,7 @@ const evidence = (seqs) => utterances.value.filter((u) => seqs?.includes(u.seq))
                 “{{ u.refinedText || u.rawText }}”
               </button>
             </div>
-            <p class="text-[0.8rem] text-faint">참고용 점수입니다. 내 점수와 합산하지 않습니다.<template v-if="hrOnlyAi"> 면접관에게는 보이지 않습니다.</template> · {{ ai.model }}</p>
+            <p class="text-[0.8rem] text-faint">참고용 점수입니다. 내 점수와 합산하지 않습니다.<template v-if="hrOnlyAi"> 면접위원에게는 보이지 않습니다.</template> · {{ ai.model }}</p>
           </div>
         </div>
 
@@ -177,7 +180,12 @@ const evidence = (seqs) => utterances.value.filter((u) => seqs?.includes(u.seq))
         </div>
       </section>
 
-      <MyEvaluationPanel class="lg:sticky lg:top-0" :interview-id="id" :criteria="criteria" :ai-scores="has('aiEvaluation') && !hrOnlyAi ? ai?.scores || [] : []" :opinion-draft="opinionDraft" @submitted="load" />
+      <aside v-if="noEvaluation && memo" class="card p-4 lg:sticky lg:top-0">
+        <h2 class="h-sec">면접 중에 적은 메모</h2>
+        <p class="mt-1 text-[0.8rem] text-faint">나만 볼 수 있습니다. 평가는 채용 시스템에 입력합니다.</p>
+        <p class="mt-3 whitespace-pre-wrap leading-relaxed text-sub">{{ memo }}</p>
+      </aside>
+      <MyEvaluationPanel v-if="!noEvaluation" class="lg:sticky lg:top-0" :interview-id="id" :criteria="criteria" :ai-scores="has('aiEvaluation') && !hrOnlyAi ? ai?.scores || [] : []" :opinion-draft="opinionDraft" @submitted="load" />
     </div>
   </div>
   <div v-else class="space-y-3"><div v-for="n in 3" :key="n" class="h-24 animate-pulse rounded-lg bg-sunken" /></div>

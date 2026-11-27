@@ -1,5 +1,5 @@
 <script setup>
-// 관리 > 면접관 편차: 면접관마다 점수를 주는 경향이 얼마나 다른지 본다.
+// 관리 > 면접위원 편차: 면접위원마다 점수를 주는 경향이 얼마나 다른지 본다.
 // 사람을 평가하는 표가 아니라 보정의 근거다: 비교한 건수가 적은 값은 흐리게 보이고 판단에 쓰지 않도록 안내한다.
 import { computed, onMounted, ref, watch } from 'vue'
 import { Info, Scale } from 'lucide-vue-next'
@@ -69,7 +69,7 @@ const grades = (r) => Object.entries(r.gradeDistribution || {}).sort((a, b) => a
 
     <div v-if="loading && !d" class="space-y-2"><div v-for="n in 5" :key="n" class="h-14 animate-pulse rounded-lg bg-sunken" /></div>
     <div v-else-if="d && !rows.length" class="card">
-      <EmptyState title="배정된 면접관이 없습니다" hint="면접관을 배정하고 평가가 제출되면 면접관별 점수 경향이 보입니다."><template #icon><Scale :size="22" /></template></EmptyState>
+      <EmptyState title="배정된 면접위원이 없습니다" hint="면접위원을 배정하고 평가가 제출되면 면접위원별 점수 경향이 보입니다."><template #icon><Scale :size="22" /></template></EmptyState>
     </div>
     <template v-else-if="d">
       <div class="flex flex-wrap gap-y-3">
@@ -82,7 +82,7 @@ const grades = (r) => Object.entries(r.gradeDistribution || {}).sort((a, b) => a
       <p class="flex items-start gap-2 border-l-2 border-line pl-3.5 text-[0.86rem] leading-relaxed text-sub">
         <Info :size="16" class="mt-0.5 shrink-0 text-brand" />
         <span>
-          <b class="text-ink">동료 대비 편차</b>는 같은 면접을 함께 본 다른 면접관들의 평균과 비교한 값이라, 어려운 지원자를 많이 맡은 영향이 빠집니다. 보정을 검토할 때는 이 값을 먼저 보세요.
+          <b class="text-ink">동료 대비 편차</b>는 같은 면접을 함께 본 다른 면접위원들의 평균과 비교한 값이라, 어려운 지원자를 많이 맡은 영향이 빠집니다. 보정을 검토할 때는 이 값을 먼저 보세요.
           <b class="text-ink">전체 대비 편차</b>는 맡은 지원자의 수준에 따라 달라질 수 있습니다. 비교한 면접이 {{ MIN_SAMPLES }}건 미만인 값은 흐리게 표시합니다.
         </span>
       </p>
@@ -91,7 +91,7 @@ const grades = (r) => Object.entries(r.gradeDistribution || {}).sort((a, b) => a
         <table class="w-full min-w-[980px]">
           <thead>
             <tr class="border-b border-line">
-              <th class="th">면접관</th>
+              <th class="th">면접위원</th>
               <th class="th text-right">제출 / 배정</th>
               <th class="th text-right">평균</th>
               <th class="th text-right">퍼짐</th>

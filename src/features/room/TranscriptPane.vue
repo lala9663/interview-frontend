@@ -1,5 +1,5 @@
 <script setup>
-// 가운데: 실시간 전사. 지원자 답변을 크게, 면접관 질문은 작게. 새 글이 오면 아래로 따라간다.
+// 가운데: 실시간 전사. 지원자 답변을 크게, 면접위원 질문은 작게. 새 글이 오면 아래로 따라간다.
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowDown, AudioLines, Link2 } from 'lucide-vue-next'
 import { groupTurns } from './room-state.js'

@@ -1,6 +1,6 @@
 <script setup>
-// 관리 > 등록·매칭(관리자 전용): 면접자 엑셀 업로드와 이력, 면접관 자동 매칭.
-// 11/18 회의 반영(feedback1118): 자동 매칭을 뺀다. 신입은 매칭 파일(면접위원·면접자·일정·장소)을 올리고, 경력은 채용 시스템에서 읽어 온다.
+// 관리 > 등록·매칭(관리자 전용): 지원자 엑셀 업로드와 이력, 면접위원 자동 매칭.
+// 11/18 회의 반영(feedback1118): 자동 매칭을 뺀다. 신입은 매칭 파일(면접위원·지원자·일정·장소)을 올리고, 경력은 채용 시스템에서 읽어 온다.
 // 두 통로 모두 화면 시안이다: 파일 형식과 채용 시스템의 테이블을 받기 전이라 모의 서버의 배정 기능을 대신 부른다.
 // 위쪽 탭(신입/경력)에서 고른 채용에 대해 동작한다.
 import { computed, onMounted, ref, watch } from 'vue'
@@ -15,7 +15,7 @@ import { useUi } from '@/stores/ui.js'
 import { usePolling } from '@/lib/poll.js'
 import { hm, mdhm } from '@/lib/format.js'
 import { INTERVIEW_STATUS, INTERVIEW_TYPE, labelOf } from '@/lib/labels.js'
-import { has, mockData } from '@/lib/features.js'
+import { has, mockData, noEvaluation } from '@/lib/features.js'
 
 const ui = useUi()
 const router = useRouter()
@@ -58,12 +58,12 @@ watch(() => ui.recruitmentId, () => {
 usePolling(load, { interval: 10000 })
 
 const tiles = computed(() => [
-  { label: '면접자', value: info.value?.candidateCount, tone: '' },
+  { label: '지원자', value: info.value?.candidateCount, tone: '' },
   { label: '등록된 면접', value: info.value?.interviewCount, tone: '' },
   { label: '완료', value: info.value?.doneCount, tone: 'text-ok' },
   { label: '오늘 면접', value: board.value?.todayCount, tone: '' },
   { label: '진행 중인 방', value: board.value?.liveRoomCount, tone: 'text-live' },
-  { label: '평가 대기', value: board.value?.pendingEvaluationCount, tone: 'text-warn' },
+  ...(noEvaluation ? [] : [{ label: '평가 대기', value: board.value?.pendingEvaluationCount, tone: 'text-warn' }]),
 ])
 
 async function autoAssign() {
@@ -71,7 +71,7 @@ async function autoAssign() {
   try {
     matchResult.value = await candidateApi.autoAssign(ui.recruitmentId)
     syncedAt.value = new Date().toISOString()
-    ui.toast(!noAutoMatch ? '면접관을 배정했습니다.' : experienced.value ? '채용 시스템에서 일정과 면접위원을 읽어 왔습니다.' : '매칭 파일을 반영했습니다.', 'ok')
+    ui.toast(!noAutoMatch ? '면접위원을 배정했습니다.' : experienced.value ? '채용 시스템에서 일정과 면접위원을 읽어 왔습니다.' : '매칭 파일을 반영했습니다.', 'ok')
     await load()
   } catch (e) {
     ui.fail(e)
@@ -96,7 +96,7 @@ async function openErrors(batch) {
         <h1 class="h-page">관리</h1>
         <AdminTabs />
       </div>
-      <button v-if="!(noAutoMatch && experienced)" class="btn btn-primary" @click="showUpload = true"><Upload :size="16" />면접자 엑셀 업로드</button>
+      <button v-if="!(noAutoMatch && experienced)" class="btn btn-primary" @click="showUpload = true"><Upload :size="16" />지원자 엑셀 업로드</button>
     </div>
 
     <div class="flex flex-wrap gap-y-3">
@@ -114,7 +114,7 @@ async function openErrors(batch) {
             <h2 class="h-sec flex items-center gap-2"><FileSpreadsheet :size="17" class="text-brand" />엑셀 업로드 이력</h2>
             <span class="text-[0.84rem] text-faint">{{ uploads.length }}건</span>
           </header>
-          <p v-if="!uploads.length" class="px-4 py-8 text-center text-[0.9rem] text-sub">아직 올린 파일이 없습니다. 면접 대상자 엑셀을 올리면 면접자가 등록됩니다.</p>
+          <p v-if="!uploads.length" class="px-4 py-8 text-center text-[0.9rem] text-sub">아직 올린 파일이 없습니다. 면접 대상자 엑셀을 올리면 지원자가 등록됩니다.</p>
           <table v-else class="w-full">
             <thead><tr class="border-b border-line"><th class="th">파일</th><th class="th">올린 때</th><th class="th text-right">전체</th><th class="th text-right">등록</th><th class="th text-right">실패</th><th class="th w-24" /></tr></thead>
             <tbody>
@@ -163,35 +163,35 @@ async function openErrors(batch) {
           </header>
           <div class="space-y-3 p-4">
             <p class="flex items-center gap-2 text-[0.95rem]">
-              <template v-if="unassigned"><AlertTriangle :size="17" class="text-warn" />면접관이 없는 면접자 <b class="text-warn">{{ unassigned }}명</b></template>
-              <template v-else><CheckCircle2 :size="17" class="text-ok" />모든 면접자에게 면접관이 배정돼 있습니다</template>
+              <template v-if="unassigned"><AlertTriangle :size="17" class="text-warn" />면접위원이 없는 지원자 <b class="text-warn">{{ unassigned }}명</b></template>
+              <template v-else><CheckCircle2 :size="17" class="text-ok" />모든 지원자에게 면접위원이 배정돼 있습니다</template>
             </p>
             <p v-if="experienced" class="text-[0.86rem] leading-relaxed text-sub">글로벌 채용 시스템에서 면접 일정과 면접위원을 읽어 옵니다(읽기 전용). 매칭은 부서에서 하고, 여기서는 바꾸지 않습니다.</p>
-            <p v-else class="text-[0.86rem] leading-relaxed text-sub">면접위원 · 면접자 · 일정 · 장소가 든 매칭 파일을 올리면 면접과 면접관이 한 번에 등록됩니다. 매칭은 이 화면에서 하지 않습니다.</p>
+            <p v-else class="text-[0.86rem] leading-relaxed text-sub">면접위원 · 지원자 · 일정 · 장소가 든 매칭 파일을 올리면 면접과 면접위원이 한 번에 등록됩니다. 매칭은 이 화면에서 하지 않습니다.</p>
             <button class="btn w-full" :disabled="matching" @click="autoAssign">
               <template v-if="experienced"><DatabaseZap :size="16" />{{ matching ? '읽어 오는 중…' : '지금 불러오기' }}</template>
               <template v-else><Upload :size="16" />{{ matching ? '반영하는 중…' : '매칭 파일 올리기' }}</template>
             </button>
             <div v-if="matchResult" class="space-y-1 rounded-md bg-sunken p-3 text-[0.88rem]">
-              <p>면접관이 정해진 면접 <b>{{ matchResult.assignedInterviewCount ?? 0 }}</b>건<template v-if="syncedAt"> · {{ mdhm(syncedAt) }}</template></p>
+              <p>면접위원이 정해진 면접 <b>{{ matchResult.assignedInterviewCount ?? 0 }}</b>건<template v-if="syncedAt"> · {{ mdhm(syncedAt) }}</template></p>
             </div>
             <p class="text-[0.78rem] leading-snug text-faint">{{ experienced ? '채용 시스템의 읽기 전용 테이블을 받은 뒤 연결합니다. 지금은 가짜 데이터입니다.' : '파일 형식은 샘플을 받은 뒤 맞춥니다. 지금은 파일을 고르지 않고 가짜 데이터로 반영합니다.' }}</p>
           </div>
         </section>
 
-        <!-- 면접관 매칭 -->
+        <!-- 면접위원 매칭 -->
         <section v-else class="card">
-          <header class="border-b border-line px-4 py-3"><h2 class="h-sec flex items-center gap-2"><UserCheck :size="17" class="text-brand" />면접관 매칭</h2></header>
+          <header class="border-b border-line px-4 py-3"><h2 class="h-sec flex items-center gap-2"><UserCheck :size="17" class="text-brand" />면접위원 매칭</h2></header>
           <div class="space-y-3 p-4">
             <p class="flex items-center gap-2 text-[0.95rem]">
-              <template v-if="unassigned"><AlertTriangle :size="17" class="text-warn" />면접관이 없는 면접자 <b class="text-warn">{{ unassigned }}명</b></template>
-              <template v-else><CheckCircle2 :size="17" class="text-ok" />모든 면접자에게 면접관이 배정돼 있습니다</template>
+              <template v-if="unassigned"><AlertTriangle :size="17" class="text-warn" />면접위원이 없는 지원자 <b class="text-warn">{{ unassigned }}명</b></template>
+              <template v-else><CheckCircle2 :size="17" class="text-ok" />모든 지원자에게 면접위원이 배정돼 있습니다</template>
             </p>
-            <p class="text-[0.86rem] leading-relaxed text-sub">지원 직무와 면접관의 담당 직무가 같은 사람을, 배정이 적은 순서로 면접마다 2명씩 배정합니다. 면접이 없는 면접자에게는 면접도 함께 만들고 사전 리포트를 준비합니다.</p>
+            <p class="text-[0.86rem] leading-relaxed text-sub">지원 직무와 면접위원의 담당 직무가 같은 사람을, 배정이 적은 순서로 면접마다 2명씩 배정합니다. 면접이 없는 지원자에게는 면접도 함께 만들고 사전 리포트를 준비합니다.</p>
             <button class="btn w-full" :disabled="matching" @click="autoAssign"><Wand2 :size="16" />{{ matching ? '배정하는 중…' : '자동 매칭 실행' }}</button>
             <div v-if="matchResult" class="space-y-1 rounded-md bg-sunken p-3 text-[0.88rem]">
               <p>새로 만든 면접 <b>{{ matchResult.createdInterviewCount ?? 0 }}</b>건 · 배정한 면접 <b>{{ matchResult.assignedInterviewCount ?? matchResult.assignedInterviews ?? 0 }}</b>건</p>
-              <p v-if="matchResult.unassignedInterviewCount" class="text-warn">담당 직무가 맞는 면접관이 없어 배정하지 못한 면접 {{ matchResult.unassignedInterviewCount }}건</p>
+              <p v-if="matchResult.unassignedInterviewCount" class="text-warn">담당 직무가 맞는 면접위원이 없어 배정하지 못한 면접 {{ matchResult.unassignedInterviewCount }}건</p>
               <ul v-if="matchResult.unassigned?.length" class="text-sub">
                 <li v-for="u in matchResult.unassigned.slice(0, 5)" :key="u.interviewId">· {{ u.candidateName }} ({{ u.jobCode }}, {{ labelOf(INTERVIEW_TYPE, u.type) }})</li>
               </ul>
@@ -200,7 +200,7 @@ async function openErrors(batch) {
         </section>
 
         <!-- 평가 대기 -->
-        <section class="card">
+        <section v-if="!noEvaluation" class="card">
           <header class="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 class="h-sec">평가를 기다리는 면접</h2>
             <span class="badge" :class="board?.pendingEvaluations?.length ? 'tone-warn' : 'tone-neutral'">{{ board?.pendingEvaluations?.length ?? 0 }}</span>

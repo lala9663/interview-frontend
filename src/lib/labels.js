@@ -1,12 +1,14 @@
 // API 명세(docs/contract/api-contract.md)의 열거형 → 화면에 쓰는 한국어와 색.
 // 열거형이 늘면 여기만 고친다. tone은 main.css의 .tone-* 이름이다.
 
+import { noEvaluation } from '@/lib/features.js'
+
 export const TRACK = {
   NEW_GRAD: { label: '신입', tone: 'brand' },
   EXPERIENCED: { label: '경력', tone: 'ok' },
 }
 
-// 면접자 유형(API 명세의 ApplicantType)
+// 지원자 유형(API 명세의 ApplicantType)
 export const APPLICANT_TYPE = {
   SCHOLARSHIP: { label: '장학생' },
   OPEN: { label: '공채' },
@@ -30,7 +32,8 @@ export const INTERVIEW_STATUS = {
   WAITING: { label: '일정 전', tone: 'neutral' },
   SCHEDULED: { label: '예정', tone: 'brand' },
   IN_PROGRESS: { label: '진행 중', tone: 'live' },
-  EVALUATING: { label: '평가 대기', tone: 'warn' },
+  // 11/25 회의 뒤로는 평가를 이 시스템에서 받지 않는다. 백엔드가 아직 이 상태를 보내면 끝난 면접으로 보여 준다
+  EVALUATING: noEvaluation ? { label: '면접 종료', tone: 'ok' } : { label: '평가 대기', tone: 'warn' },
   DONE: { label: '완료', tone: 'ok' },
   CANCELED: { label: '취소', tone: 'neutral' },
 }
@@ -43,7 +46,7 @@ export const JOB_STATUS = {
 }
 
 export const SPEAKER = {
-  INTERVIEWER: { label: '면접관', short: '면' },
+  INTERVIEWER: { label: '면접위원', short: '면' },
   CANDIDATE: { label: '지원자', short: '지' },
   UNKNOWN: { label: '미확인', short: '?' },
 }
@@ -89,7 +92,7 @@ export const BLIND_FIELD = {
   age: '나이',
 }
 
-// 면접자 profile.extra의 키 → 화면 이름. 표에 없는 키는 그대로 보여 준다.
+// 지원자 profile.extra의 키 → 화면 이름. 표에 없는 키는 그대로 보여 준다.
 export const PROFILE_EXTRA = {
   languages: '어학',
   awards: '수상',

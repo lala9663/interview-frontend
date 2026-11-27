@@ -1,7 +1,7 @@
 <script setup>
-// 진행 현황: 면접자가 수백 명이어도 한눈에 보이도록 만든 화면.
+// 진행 현황: 지원자가 수백 명이어도 한눈에 보이도록 만든 화면.
 //  - 위: 면접 유형 × 상태 집계(누르면 그 조건으로 걸러진다)
-//  - 아래: 면접자 한 줄에 유형별 상태를 칸으로 보여 주는 촘촘한 표(검색·직무·내 면접·페이지)
+//  - 아래: 지원자 한 줄에 유형별 상태를 칸으로 보여 주는 촘촘한 표(검색·직무·내 면접·페이지)
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight, GitBranch, Search, X } from 'lucide-vue-next'
@@ -12,13 +12,14 @@ import { useUi } from '@/stores/ui.js'
 import { usePolling } from '@/lib/poll.js'
 import { hm, isToday, md } from '@/lib/format.js'
 import { INTERVIEW_STATUS, INTERVIEW_TYPE, labelOf } from '@/lib/labels.js'
+import { noEvaluation } from '@/lib/features.js'
 
 const auth = useAuth()
 const ui = useUi()
 const router = useRouter()
 
 const PAGE_SIZE = 25
-const STATUSES = ['WAITING', 'SCHEDULED', 'IN_PROGRESS', 'EVALUATING', 'DONE']
+const STATUSES = ['WAITING', 'SCHEDULED', 'IN_PROGRESS', 'EVALUATING', 'DONE'].filter((s) => !noEvaluation || s !== 'EVALUATING')
 const interviews = ref([])
 const loading = ref(false)
 const q = ref('')
@@ -115,7 +116,7 @@ const tone = (s) => INTERVIEW_STATUS[s]?.tone || 'neutral'
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="h-page">진행 현황</h1>
-        <p class="text-[0.9rem] text-sub">{{ ui.recruitment?.title }} · 면접자 {{ people.length }}명 · 면접 {{ interviews.length }}건</p>
+        <p class="text-[0.9rem] text-sub">{{ ui.recruitment?.title }} · 지원자 {{ people.length }}명 · 면접 {{ interviews.length }}건</p>
       </div>
     </div>
 
@@ -158,12 +159,12 @@ const tone = (s) => INTERVIEW_STATUS[s]?.tone || 'neutral'
       </table>
     </section>
 
-    <!-- 면접자 표 -->
+    <!-- 지원자 표 -->
     <section class="card">
       <div class="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
         <div class="relative w-56">
           <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input v-model="q" class="input pl-9" placeholder="이름 또는 수험번호" aria-label="면접자 검색" />
+          <input v-model="q" class="input pl-9" placeholder="이름 또는 수험번호" aria-label="지원자 검색" />
         </div>
         <select v-model="job" class="input w-auto" aria-label="지원 직무">
           <option value="">직무 전체</option>
@@ -178,16 +179,16 @@ const tone = (s) => INTERVIEW_STATUS[s]?.tone || 'neutral'
       </div>
 
       <div v-if="loading && !people.length" class="space-y-2 p-4"><div v-for="n in 8" :key="n" class="h-9 animate-pulse rounded bg-sunken" /></div>
-      <EmptyState v-else-if="!shown.length" title="해당하는 면접자가 없습니다" hint="조건을 바꾸거나, 관리 메뉴에서 면접자를 등록하고 면접관 매칭을 실행하세요.">
+      <EmptyState v-else-if="!shown.length" title="해당하는 지원자가 없습니다" hint="조건을 바꾸거나, 관리 메뉴에서 지원자를 등록하고 면접위원 매칭을 실행하세요.">
         <template #icon><GitBranch :size="22" /></template>
       </EmptyState>
       <table v-else class="w-full">
         <thead>
           <tr class="border-b border-line">
-            <th class="th">면접자</th>
+            <th class="th">지원자</th>
             <th class="th">직무</th>
             <th v-for="t in types" :key="t" class="th">{{ labelOf(INTERVIEW_TYPE, t) }}</th>
-            <th class="th">면접관</th>
+            <th class="th">면접위원</th>
           </tr>
         </thead>
         <tbody>

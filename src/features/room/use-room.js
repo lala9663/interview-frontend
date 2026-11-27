@@ -147,7 +147,7 @@ export function useRoom(interviewId) {
     return q
   }
   /**
-   * 면접관이 제안된 꼬리질문을 누르지 않고 말로 물었다(Agent 의 followup.matched).
+   * 면접위원이 제안된 꼬리질문을 누르지 않고 말로 물었다(Agent 의 followup.matched).
    * 누른 것과 똑같이 질문 목록에 올리고 "물었음"으로 표시한다.
    * 저장은 마이크를 보내는 단말 하나만 한다(여러 단말이 동시에 올려 질문이 겹치지 않게). 나머지는 잠시 뒤 목록을 다시 읽는다.
    */
@@ -165,7 +165,7 @@ export function useRoom(interviewId) {
       const q = (await adoptFollowUp(item)) || state.questions.find((x) => x.text === item.text)
       if (q && !q.asked) await toggleAsked(q)
     } catch {
-      /* 자동 채택이 실패해도 면접은 계속된다. 면접관이 눌러서 올릴 수 있다 */
+      /* 자동 채택이 실패해도 면접은 계속된다. 면접위원이 눌러서 올릴 수 있다 */
     }
   }
 

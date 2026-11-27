@@ -42,7 +42,7 @@ export const jobs = [
   { id: 4, recruitmentId: 2, jobCode: 'SW', title: '플랫폼 백엔드(경력)', jdText: '대규모 트래픽 서비스의 백엔드 설계와 운영. Java/Spring, 분산 시스템.' },
 ]
 
-// applicantType: 면접자 유형(API 명세의 ApplicantType, lib/labels.js 의 APPLICANT_TYPE).
+// applicantType: 지원자 유형(API 명세의 ApplicantType, lib/labels.js 의 APPLICANT_TYPE).
 const NEW_TYPES = ['OPEN', 'OPEN', 'SCHOLARSHIP', 'OPEN', 'INTERN']
 const N = (id, applicantNo, name, jobCode, jobTitle, school, major, extra = {}) => ({
   id, applicantNo, name, track: 'NEW_GRAD', recruitmentId: 1, jobCode, jobTitle, applicantType: NEW_TYPES[id % NEW_TYPES.length],
@@ -114,7 +114,7 @@ export const interviews = [
   I(203, 'JOB', 1, 'ONLINE', 'SCHEDULED', dayOffset(1, 11), [1, 2]),
 ]
 
-// 신입 공채는 인원이 많다: 화면이 수십~수백 명에서도 읽히는지 보려고 가상의 면접자를 더 만든다.
+// 신입 공채는 인원이 많다: 화면이 수십~수백 명에서도 읽히는지 보려고 가상의 지원자를 더 만든다.
 {
   const family = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오']
   const given = ['서준', '하윤', '도현', '지안', '유준', '다은', '민준', '하은', '주원', '나은', '건우', '채원']
@@ -287,7 +287,7 @@ export const liveScript = [
   { speaker: 'CANDIDATE', raw: '인터럽트는 이벤트가 생길 때만 처리해서 응답이 빠르고 CPU를 아끼는데 너무 자주 발생하면 오버헤드가 커지고요 폴링은 구현이 단순하고 예측 가능하지만 주기만큼 지연이 생깁니다', refined: '인터럽트는 이벤트가 생길 때만 처리하므로 응답이 빠르고 CPU를 아끼지만, 너무 자주 발생하면 오버헤드가 커집니다. 폴링은 구현이 단순하고 예측 가능하지만 주기만큼 지연이 생깁니다.', followUps: [
     { text: '인터럽트가 너무 잦을 때 실제로 어떤 방법으로 줄일 수 있나요?', rationale: '개념을 실무에 적용하는지 확인' },
   ] },
-  // 면접관이 꼬리질문 후보를 누르지 않고 말로 묻는 장면(준비한 질문이 아니므로 q가 없다). fu = 말로 물은 후보의 id → followup.matched
+  // 면접위원이 꼬리질문 후보를 누르지 않고 말로 묻는 장면(준비한 질문이 아니므로 q가 없다). fu = 말로 물은 후보의 id → followup.matched
   { speaker: 'INTERVIEWER', raw: '아까 유실률을 4퍼센트에서 0.2퍼센트로 낮췄다고 하셨는데 그 유실률은 어떤 방법으로 측정하셨어요', refined: '아까 유실률을 4%에서 0.2%로 낮췄다고 하셨는데, 그 유실률은 어떤 방법으로 측정했나요?', fu: 'f-3-3' },
   { speaker: 'CANDIDATE', raw: '센서 쪽에서 패킷마다 일련번호를 붙여서 보내고요 수신 쪽에서 번호가 건너뛴 개수를 세었습니다 한 시간씩 열 번 돌려서 평균을 냈습니다', refined: '센서에서 패킷마다 일련번호를 붙여 보내고, 수신 쪽에서 번호가 건너뛴 개수를 세었습니다. 한 시간씩 열 번 돌려 평균을 냈습니다.', followUps: [
     { text: '열 번의 결과가 서로 얼마나 달랐나요?', rationale: '측정의 신뢰도 확인' },
@@ -327,7 +327,7 @@ export const liveScriptExperienced = [
     { text: '분산 트랜잭션을 쓸 수 있었다면 어떤 구조가 됐을까요?', rationale: '설계 이해도 확인' },
     { text: '같은 문제가 다시 생기지 않게 어떤 검증을 추가했나요?', rationale: '재발 방지 관점' },
   ] },
-  // 면접관이 꼬리질문 후보를 누르지 않고 말로 묻는 장면(준비한 질문이 아니므로 q가 없다). fu = 말로 물은 후보의 id → followup.matched
+  // 면접위원이 꼬리질문 후보를 누르지 않고 말로 묻는 장면(준비한 질문이 아니므로 q가 없다). fu = 말로 물은 후보의 id → followup.matched
   { speaker: 'INTERVIEWER', raw: '아까 소비자를 멱등하게 바꿨다고 하셨는데 그 멱등 처리는 구체적으로 어떻게 구현하셨어요', refined: '아까 소비자를 멱등하게 바꿨다고 하셨는데, 멱등 처리는 구체적으로 어떻게 구현했나요?', fu: 'f-3-1' },
   { speaker: 'CANDIDATE', raw: '이벤트마다 고유 번호를 넣고요 소비자가 처리한 번호를 레디스에 하루 동안 보관했습니다 같은 번호가 다시 오면 건너뜁니다', refined: '이벤트마다 고유 번호를 넣고, 소비자가 처리한 번호를 Redis에 하루 동안 보관했습니다. 같은 번호가 다시 오면 건너뜁니다.', followUps: [
     { text: 'Redis가 내려가면 중복 처리는 어떻게 막나요?', rationale: '장애 상황을 고려했는지' },
@@ -421,7 +421,7 @@ export function reportFor(c, it, basis = 'REFINED') {
 }
 
 // ---- 면접 페르소나 (API 명세 2.12) ----
-// 면접관이 면접 전에 고르는 진행 방식. 페르소나에 따라 준비된 질문의 표현이 바뀐다.
+// 면접위원이 면접 전에 고르는 진행 방식. 페르소나에 따라 준비된 질문의 표현이 바뀐다.
 // 추천·사용 여부는 관리 > 면접 페르소나에서 정한다. tone 은 main.css 의 .tone-* 이름.
 export const personas = [
   { id: 1, name: '기술 심층형', tone: 'brand', description: '구조와 원리, 대안 사이의 장단점을 단계별로 파고듭니다.', questionType: '원리·대안 질문', followUpType: '장단점 심화', fit: '설계 판단과 기술 이해를 깊게 볼 때', guard: '정답을 유도하지 않고 지원자가 실제로 한 선택을 묻습니다.', recommended: true, enabled: true, custom: false },

@@ -1,6 +1,6 @@
 <script setup>
 // 가운데(11/18 회의 반영): 내 질문과 꼬리질문을 한 나무로 보여 준다. 꼬리질문은 그것이 나온 질문 아래에 가지로 붙는다.
-// 면접관이 질문을 말하면 자동으로 "물음" 표시가 붙고, 손으로도 바꿀 수 있다. 제안된 꼬리질문은 누르거나 말로 물으면 채택된다.
+// 면접위원이 질문을 말하면 자동으로 "물음" 표시가 붙고, 손으로도 바꿀 수 있다. 제안된 꼬리질문은 누르거나 말로 물으면 채택된다.
 // locked: 실시간 기능이 잠긴 면접(신입 대면). 제안은 오지 않고, 면접 전에 만든 예상 꼬리질문만 가지로 보인다.
 import { computed, nextTick, ref, watch } from 'vue'
 import { Check, CornerDownRight, ListTree, Plus, Sparkles } from 'lucide-vue-next'

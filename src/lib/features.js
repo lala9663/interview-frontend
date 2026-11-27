@@ -9,7 +9,7 @@ import { weekOf } from '@/mocks/changelog.js'
 
 const FIRST_SHOWN = {
   // 4주 차
-  candidateFilters: 4, // 면접자 목록의 면접 종류 탭, 담당 직무 미리 선택
+  candidateFilters: 4, // 지원자 목록의 면접 종류 탭, 담당 직무 미리 선택
   pipeline: 4, // 진행 현황 화면
   spokenFollowUp: 4, // 말로 물은 꼬리질문 자동 채택(followup.matched)
   refinedReport: 4, // 보정본 보고서(사후 정리)
@@ -26,7 +26,9 @@ const FIRST_SHOWN = {
   // 6 ~ 8주 차: 관리 화면을 한 주에 하나씩(docs/10-roadmap.md 3장)
   operations: 6, // 관리 > 운영 현황
   quality: 7, // 관리 > AI 품질
-  interviewerStats: 8, // 관리 > 면접관 편차
+  interviewerStats: 8, // 관리 > 면접위원 편차
+  // 5주 차: 11/25 회의 반영(아래 "11/25 회의 반영" 참고)
+  feedback1125: 5,
 }
 
 /** 이 빌드가 주차별 목업이면 그 주차 이름, 아니면 null */
@@ -43,9 +45,20 @@ export const has = (name) => (MOCKUP_ONLY.includes(name) && !mockData ? false : 
 
 // ---- 11/18 회의 반영 (feedback1118, persona, systemStatus, calendar) ----
 // 켜지면 달라지는 것: 경력 탭이 먼저, 면접 방은 질문·꼬리질문 나무가 가운데이고 대화는 접힘, 실시간 기능을 쓰지 않는 면접의 질문 화면과
-// 예상 꼬리질문, 준비 화면은 질문 전체 재생성만, AI 점수는 채용 담당자만, 면접자 유형, 페르소나, 시스템 상태, 일정 달력.
+// 예상 꼬리질문, 준비 화면은 질문 전체 재생성만, AI 점수는 채용 담당자만, 지원자 유형, 페르소나, 시스템 상태, 일정 달력.
 // 이것들은 API 명세에 있고 백엔드가 답한다(2.3, 2.5, 2.6, 2.12, 2.13). 아직 명세에 없는 것은 명세 2.14 에 적혀 있다:
 // AI 모델 바꾸기(modelSwitch), 매칭 파일 올리기와 채용 시스템에서 불러오기(가짜 데이터로 돌 때만 보인다).
+
+// ---- 11/25 회의 반영 (feedback1125) ----
+// 켜지면 달라지는 것: 이 시스템 안에서 평가를 입력하지 않는다(면접이 끝나면 바로 완료, "평가 대기"가 없다).
+// 신입은 면접의 상태(예정, 완료 등)와 진행 현황을 보여 주지 않는다.
+// 가짜 데이터의 면접에 방 코드와 순번이 붙고, 방 목록을 읽는 주소가 생긴다(mocks/server.js, API 명세에는 아직 없다).
+// 아직 그대로인 것(현업 답을 기다린다, docs 05-open-questions 51번): AI 참고 평가, 면접위원 편차, 질문 피드백.
+
+/** 이 시스템 안에서 평가를 입력하지 않는가 */
+export const noEvaluation = has('feedback1125')
+/** 이 채용 구분은 면접의 상태를 보여 주지 않는가(신입) */
+export const hideStatus = (track) => has('feedback1125') && track === 'NEW_GRAD'
 
 /**
  * 이 면접이 실시간 기능(녹음, 전사, 꼬리질문 제안, 면접 뒤 보고서)을 쓰지 않는가.

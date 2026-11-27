@@ -1,6 +1,6 @@
 <script setup>
 // 관리 > 시스템 상태(관리자 전용): 서비스 연결 상태, 예상 대기 시간, 일별 면접 세션, 분석 작업 대기열.
-// 면접관은 위쪽 줄의 상태 버튼으로 앞의 두 가지를 본다(components/SystemStatusChip.vue).
+// 면접위원은 위쪽 줄의 상태 버튼으로 앞의 두 가지를 본다(components/SystemStatusChip.vue).
 // API 명세 2.13(api/index.js 의 systemApi).
 import { computed, onMounted, ref } from 'vue'
 import { BarChart3, HeartPulse, ListOrdered } from 'lucide-vue-next'
@@ -70,7 +70,7 @@ const md = (iso) => {
             </tr>
           </tbody>
         </table>
-        <p class="border-t border-line px-4 py-2.5 text-[0.8rem] leading-snug text-faint">대기가 쌓이면 왼쪽의 "지금 요청하면 기다리는 시간"이 늘어납니다. 면접관에게는 위쪽 줄의 상태 버튼으로 연결 상태와 기다리는 시간이 보입니다.</p>
+        <p class="border-t border-line px-4 py-2.5 text-[0.8rem] leading-snug text-faint">대기가 쌓이면 왼쪽의 "지금 요청하면 기다리는 시간"이 늘어납니다. 면접위원에게는 위쪽 줄의 상태 버튼으로 연결 상태와 기다리는 시간이 보입니다.</p>
       </section>
     </div>
   </div>

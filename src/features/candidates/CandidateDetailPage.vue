@@ -1,5 +1,5 @@
 <script setup>
-// 면접자 상세: 면접 진행(차수), 인적 사항·이력서(블라인드 제외본), 면접 등록.
+// 지원자 상세: 면접 진행(차수), 인적 사항·이력서(블라인드 제외본), 면접 등록.
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, EyeOff, Plus } from 'lucide-vue-next'
@@ -53,7 +53,7 @@ async function addInterview() {
 
 <template>
   <div v-if="c" class="space-y-4">
-    <button class="btn btn-ghost btn-sm -ml-2" @click="router.push({ name: 'candidates' })"><ArrowLeft :size="16" />면접자 목록</button>
+    <button class="btn btn-ghost btn-sm -ml-2" @click="router.push({ name: 'candidates' })"><ArrowLeft :size="16" />지원자 목록</button>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">

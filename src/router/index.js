@@ -12,6 +12,8 @@ const routes = [
   { path: '/interviews/:id/room', name: 'room', component: () => import('@/features/room/RoomPage.vue'), props: true, meta: { bare: true } },
   { path: '/interviews/:id/review', name: 'review', component: () => import('@/features/review/ReviewPage.vue'), props: true },
   { path: '/pipeline', name: 'pipeline', component: () => import('@/features/pipeline/PipelinePage.vue'), meta: { feature: 'pipeline' } },
+  // 방 배치(신입 공채, 11/25 회의 반영). 5주 차 목업부터
+  { path: '/room-plan', name: 'room-plan', component: () => import('@/features/rooms/RoomPlanPage.vue'), meta: { feature: 'feedback1125' } },
   // 관리(관리자 전용). 하위 탭은 features/admin/AdminTabs.vue의 표와 맞춘다.
   { path: '/admin', name: 'admin', component: () => import('@/features/admin/OperationsPage.vue'), meta: { admin: true, feature: 'operations' } },
   { path: '/admin/setup', name: 'admin-setup', component: () => import('@/features/admin/SetupPage.vue'), meta: { admin: true } },

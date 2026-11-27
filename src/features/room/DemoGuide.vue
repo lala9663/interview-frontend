@@ -12,7 +12,7 @@ const STEPS = [
   { key: 'MATCH', label: '준비한 질문 찾기', by: '유사도 비교' },
   { key: 'FOLLOWUP', label: '꼬리질문 만들기', by: 'LLM' },
 ]
-const WHO = { INTERVIEWER: '면접관', CANDIDATE: '지원자' }
+const WHO = { INTERVIEWER: '면접위원', CANDIDATE: '지원자' }
 const CAPTION = {
   LISTEN: (who) => `${who}의 말을 받아 적고 있습니다. 말하는 동안 글자가 조금씩 늘어납니다.`,
   REFINE: () => '군말과 반복을 걷어내 읽기 좋은 문장으로 바꾸고, 누가 한 말인지 가립니다.',

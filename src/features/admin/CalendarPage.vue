@@ -11,6 +11,7 @@ import { fetchAll, interviewApi } from '@/api/index.js'
 import { useUi } from '@/stores/ui.js'
 import { INTERVIEW_STATUS, INTERVIEW_TYPE, labelOf } from '@/lib/labels.js'
 import { hm } from '@/lib/format.js'
+import { hideStatus, noEvaluation } from '@/lib/features.js'
 
 const ui = useUi()
 const router = useRouter()
@@ -58,7 +59,7 @@ const byDay = computed(() => {
 const DOTS = [
   { status: 'SCHEDULED', cls: 'bg-brand' },
   { status: 'IN_PROGRESS', cls: 'bg-live' },
-  { status: 'EVALUATING', cls: 'bg-warn' },
+  ...(noEvaluation ? [] : [{ status: 'EVALUATING', cls: 'bg-warn' }]),
   { status: 'DONE', cls: 'bg-ok' },
 ]
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -110,7 +111,7 @@ const tiles = computed(() => {
     { label: '이번 주 면접', value: scheduled.filter((it) => new Date(it.scheduledAt) >= weekStart && new Date(it.scheduledAt) < weekEnd).length, tone: '' },
     { label: `${cursor.value.getMonth() + 1}월 면접`, value: inMonth.length, tone: '' },
     { label: '일정이 안 잡힌 면접', value: unscheduled.value.length, tone: unscheduled.value.length ? 'text-warn' : '' },
-    { label: '면접관이 없는 면접', value: interviews.value.filter((it) => !it.interviewers?.length && it.status !== 'CANCELED').length, tone: '' },
+    { label: '면접위원이 없는 면접', value: interviews.value.filter((it) => !it.interviewers?.length && it.status !== 'CANCELED').length, tone: '' },
   ]
 })
 const open = (it) => router.push({ name: ['EVALUATING', 'DONE'].includes(it.status) ? 'review' : 'prep', params: { id: it.id } })
@@ -191,10 +192,10 @@ const open = (it) => router.push({ name: ['EVALUATING', 'DONE'].includes(it.stat
                 <span class="min-w-0 flex-1">
                   <span class="block truncate font-semibold">{{ it.candidate.name }} <span class="font-normal text-sub">· {{ labelOf(INTERVIEW_TYPE, it.type) }}</span></span>
                   <span class="flex items-center gap-1 truncate text-[0.8rem] text-faint">
-                    <Video v-if="it.mode === 'ONLINE'" :size="12" /><MapPin v-else :size="12" />{{ it.interviewers.map((x) => x.name).join(', ') || '면접관 미배정' }}
+                    <Video v-if="it.mode === 'ONLINE'" :size="12" /><MapPin v-else :size="12" />{{ it.interviewers.map((x) => x.name).join(', ') || '면접위원 미배정' }}
                   </span>
                 </span>
-                <StatusBadge :map="INTERVIEW_STATUS" :value="it.status" />
+                <StatusBadge v-if="!hideStatus(it.track) || it.status === 'IN_PROGRESS'" :map="INTERVIEW_STATUS" :value="it.status" />
               </button>
             </li>
           </ul>

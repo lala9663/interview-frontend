@@ -65,7 +65,7 @@ export function applyEvent(state, e) {
       ].slice(0, MAX_FOLLOW_UP_GROUPS)
       break
     case 'followup.matched': {
-      // 면접관이 제안된 꼬리질문을 말로 물었다. 표시만 남기고, 질문 목록에 올리는 일은 use-room.js 가 한다.
+      // 면접위원이 제안된 꼬리질문을 말로 물었다. 표시만 남기고, 질문 목록에 올리는 일은 use-room.js 가 한다.
       const item = state.followUps.flatMap((g) => g.items).find((x) => String(x.id) === String(e.id))
       if (item) Object.assign(item, { spoken: true, spokenAtSeq: e.seq })
       break
@@ -84,7 +84,7 @@ export function applyEvent(state, e) {
 }
 
 /**
- * 모델 상태(status 이벤트의 stt·llm)를 면접관에게 보여 줄 문장으로 바꾼다. 알릴 것이 없으면 ''.
+ * 모델 상태(status 이벤트의 stt·llm)를 면접위원에게 보여 줄 문장으로 바꾼다. 알릴 것이 없으면 ''.
  * 상태가 풀릴 때까지 계속 떠 있어야 하는 안내다: 왜 글이나 꼬리질문이 안 나오는지, 그동안 무엇을 하면 되는지.
  */
 export function statusNotice(status) {

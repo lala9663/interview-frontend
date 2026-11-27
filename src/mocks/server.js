@@ -3,13 +3,16 @@
 import { ApiError } from '@/api/http.js'
 import * as D from './data.js'
 import { adminRoutes } from './admin.js'
-import { has } from '@/lib/features.js'
+import { roomRoutes, assignRooms, placeOf } from './rooms.js'
+import { has, noEvaluation } from '@/lib/features.js'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 // 신입(대면) 면접은 실시간 기능을 쓰지 않는다(백엔드의 app.live.new-grad-enabled=false 와 같은 동작). 4주 차 목업부터.
 // 풀어서 보려면 VITE_NEW_GRAD_LIVE=on 으로 빌드한다.
 const liveLocked = (track) => has('feedback1118') && track === 'NEW_GRAD' && import.meta.env.VITE_NEW_GRAD_LIVE !== 'on'
 const clone = (x) => JSON.parse(JSON.stringify(x))
+// 11/25 회의 반영: 평가를 이 시스템에서 받지 않으므로 면접이 끝나면 바로 완료다("평가 대기"가 없다)
+const ENDED_STATUS = noEvaluation ? 'DONE' : 'EVALUATING'
 
 // ---- 상태 (새로 고침하면 처음으로 돌아간다) ----
 const db = {
@@ -29,6 +32,9 @@ const db = {
   questionFeedback: new Map(), // '면접 id:사용자 id' → 의견
   aiModels: { tasks: clone(D.aiModelTasks), history: [] }, // 화면 시안: 작업별 모델과 바꾼 기록
 }
+if (noEvaluation) db.interviews.forEach((i) => { if (i.status === 'EVALUATING') i.status = 'DONE' })
+// 11/25 회의 반영: 신입 면접에 방 코드와 순번을 붙인다(mocks/rooms.js)
+if (has('feedback1125')) assignRooms(db, (id) => db.candidates.find((c) => c.id === id))
 let seq = 90000
 const nextId = () => ++seq
 
@@ -74,6 +80,8 @@ function interviewView(it) {
     liveEnabled: !liveLocked(c.track),
     ...(has('persona') ? { persona: !personaOf(it) ? null : (({ id, name, tone, questionType, followUpType }) => ({ id, name, tone, questionType, followUpType }))(personaOf(it)) } : {}),
     interviewers: it.interviewerIds.map((id) => userRef(id)),
+    // 방 배치(11/25 회의 반영, API 명세에는 아직 없다): 방 코드, 호실, 운영조, 순번. 방이 없으면 null
+    ...(has('feedback1125') ? { place: placeOf(db, it) } : {}),
     roomId: it.roomId, roomStatus: it.roomStatus,
     // 신입은 실시간 녹음을 잠가 두어 대화 기록이 없고, 그래서 보고서도 없다
     briefingStatus: it.briefingStatus, reportStatus: liveLocked(c.track) ? null : it.reportStatus,
@@ -99,7 +107,7 @@ function roomView(it) {
 function candidateRow(c) {
   const its = db.interviews.filter((i) => i.candidateId === c.id).sort((a, b) => a.seq - b.seq)
   const current = currentOf(its)
-  const ids = current ? current.interviewerIds : [] // 지금 차수 면접의 면접관(API 명세 2.10)
+  const ids = current ? current.interviewerIds : [] // 지금 차수 면접의 면접위원(API 명세 2.10)
   return {
     id: c.id, applicantNo: c.applicantNo, name: c.name, track: c.track, jobCode: c.jobCode, jobTitle: c.jobTitle,
     ...(has('feedback1118') ? { applicantType: c.applicantType } : {}),
@@ -161,7 +169,7 @@ function startJob(type, interviewId, ms, done) {
 // 실시간 방(모의 소켓)이 쓰는 저장 함수
 export const mockStore = {
   questions: (roomId) => questionsOf(byRoom(roomId)),
-  /** 이 방 면접자의 트랙(대본을 고르는 데 쓴다) */
+  /** 이 방 지원자의 트랙(대본을 고르는 데 쓴다) */
   track: (roomId) => cand(byRoom(roomId).candidateId).track,
   saveUtterance(roomId, u) {
     const list = utterancesOf(byRoom(roomId))
@@ -220,7 +228,7 @@ const routes = [
   }],
   ['GET', '/candidates/:id', ([id]) => {
     const c = cand(id)
-    if (!c) throw new ApiError(404, 'CANDIDATE_NOT_FOUND', '면접자를 찾을 수 없습니다.')
+    if (!c) throw new ApiError(404, 'CANDIDATE_NOT_FOUND', '지원자를 찾을 수 없습니다.')
     return { ...c, interviews: db.interviews.filter((i) => i.candidateId === c.id).sort((a, b) => a.seq - b.seq).map(interviewView) }
   }],
   ['GET', '/candidates/:id/progress', ([id]) => {
@@ -343,10 +351,10 @@ const routes = [
     const c = cand(it.candidateId)
     if (liveLocked(c.track)) {
       // 실시간 기능이 잠긴 면접: 대화 기록이 없으므로 보고서를 만들지 않는다
-      Object.assign(it, { roomStatus: 'ENDED', status: 'EVALUATING', _endedAt: new Date().toISOString(), reportStatus: null, reportBasis: null })
+      Object.assign(it, { roomStatus: 'ENDED', status: ENDED_STATUS, _endedAt: new Date().toISOString(), reportStatus: null, reportBasis: null })
       return roomView(it)
     }
-    Object.assign(it, { roomStatus: 'ENDED', status: 'EVALUATING', _endedAt: new Date().toISOString(), reportStatus: 'RUNNING', reportBasis: null })
+    Object.assign(it, { roomStatus: 'ENDED', status: ENDED_STATUS, _endedAt: new Date().toISOString(), reportStatus: 'RUNNING', reportBasis: null })
     // 초안(LIVE) → 잠시 뒤 보정본(REFINED). 실제 서버의 흐름을 짧게 흉내 낸다.
     startJob('REPORT', it.id, 4000, () => {
       db.reports.set(it.id, [{ ...D.reportFor(c, it, 'LIVE'), generatedAt: new Date().toISOString() }])
@@ -515,6 +523,7 @@ const routes = [
     }
   }],
   ...adminRoutes({ db, cand, interviewView }),
+  ...(has('feedback1125') ? roomRoutes({ db, cand, users: D.users, adminOnly }) : []),
   ['GET', '/question-bank', (_, { params }) => ({
     items: db.bank.filter((q) => (!params?.jobCode || q.jobCode === params.jobCode) && (!params?.category || q.category === params.category) && (!params?.q || q.text.includes(params.q))
       && (has('experienced') || !q._exp)), // 경력용 질문은 경력 채용이 보이는 주차부터

@@ -96,7 +96,7 @@ export function adminRoutes({ db, cand, interviewView }) {
 
   function interviewerStats(_, { params }) {
     const all = ofRecruitment(params)
-    const bias = { 1: 0.05, 2: 0.42, 3: -0.38, 4: -0.08 } // 면접관마다 조금 다른 성향(모의)
+    const bias = { 1: 0.05, 2: 0.42, 3: -0.38, 4: -0.08 } // 면접위원마다 조금 다른 성향(모의)
     const overallMean = 3.62
     const items = D.users
       .map((u) => {

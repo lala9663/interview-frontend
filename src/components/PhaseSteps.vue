@@ -3,6 +3,8 @@
 import { computed } from 'vue'
 import { Check } from 'lucide-vue-next'
 
+import { noEvaluation } from '@/lib/features.js'
+
 const props = defineProps({ interview: { type: Object, required: true }, current: { type: String, required: true } })
 
 const steps = computed(() => {
@@ -12,7 +14,7 @@ const steps = computed(() => {
   return [
     { key: 'prep', label: '면접 전', hint: '사전 리포트 · 질문', to: { name: 'prep', params: { id: it.id } }, done: s !== 'WAITING' && s !== 'SCHEDULED', enabled: true },
     { key: 'room', label: '면접 중', hint: '전사 · 꼬리질문', to: { name: 'room', params: { id: it.id } }, done: roomDone, enabled: s === 'SCHEDULED' || s === 'IN_PROGRESS' },
-    { key: 'review', label: '면접 후', hint: '평가 · 보고서', to: { name: 'review', params: { id: it.id } }, done: s === 'DONE', enabled: roomDone },
+    { key: 'review', label: '면접 후', hint: noEvaluation ? '보고서' : '평가 · 보고서', to: { name: 'review', params: { id: it.id } }, done: s === 'DONE' || (noEvaluation && roomDone), enabled: roomDone },
   ]
 })
 </script>

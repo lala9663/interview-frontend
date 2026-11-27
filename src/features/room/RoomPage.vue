@@ -64,7 +64,7 @@ const overtime = computed(() => planned.value && elapsed.value > planned.value)
 const live = computed(() => phase.value === 'live')
 const roles = [
   { key: 'AUTO', label: '자동', hint: '말하는 사람을 자동으로 구분' },
-  { key: 'INTERVIEWER', label: '면접관', hint: '지금부터 면접관의 말로 기록' },
+  { key: 'INTERVIEWER', label: '면접위원', hint: '지금부터 면접위원의 말로 기록' },
   { key: 'CANDIDATE', label: '지원자', hint: '지금부터 지원자의 말로 기록' },
 ]
 
@@ -291,7 +291,7 @@ const notice = computed(() => {
           </header>
           <textarea
             class="min-h-0 flex-1 resize-none bg-transparent px-3.5 pb-3 text-[0.95rem] leading-relaxed placeholder:text-faint focus:outline-none"
-            placeholder="면접 중 떠오른 것을 적어 두세요. 나만 볼 수 있고, 면접 후 평가 화면에 그대로 이어집니다."
+            placeholder="면접 중 떠오른 것을 적어 두세요. 나만 볼 수 있고, 면접 후 화면에 그대로 이어집니다."
             aria-label="내 메모"
             :value="evaluation.memo"
             :readonly="phase === 'ending'"
@@ -346,7 +346,7 @@ const notice = computed(() => {
             <label v-if="!online" class="mx-auto flex w-fit cursor-pointer items-center gap-2 text-[0.9rem] font-medium">
               <input v-model="audioOwner" type="checkbox" class="h-4 w-4 accent-[rgb(var(--brand))]" />이 노트북의 마이크를 사용
             </label>
-            <p v-if="!audioOwner" class="text-[0.84rem] text-faint">다른 면접관의 노트북이 마이크를 맡습니다. 이 화면에서는 대화와 꼬리질문만 봅니다.</p>
+            <p v-if="!audioOwner" class="text-[0.84rem] text-faint">다른 면접위원의 노트북이 마이크를 맡습니다. 이 화면에서는 대화와 꼬리질문만 봅니다.</p>
             <button class="btn btn-primary btn-lg mx-auto" @click="start"><Play :size="18" fill="currentColor" />면접 시작</button>
           </div>
         </div>
@@ -391,7 +391,7 @@ const notice = computed(() => {
             <label class="mx-auto flex w-fit cursor-pointer items-center gap-2 text-[0.9rem] font-medium">
               <input v-model="audioOwner" type="checkbox" class="h-4 w-4 accent-[rgb(var(--brand))]" />이 노트북의 마이크를 사용
             </label>
-            <p v-if="!audioOwner" class="text-[0.84rem] text-faint">다른 면접관의 노트북이 마이크를 맡습니다. 이 화면에서는 대화와 꼬리질문만 봅니다.</p>
+            <p v-if="!audioOwner" class="text-[0.84rem] text-faint">다른 면접위원의 노트북이 마이크를 맡습니다. 이 화면에서는 대화와 꼬리질문만 봅니다.</p>
             <button class="btn btn-primary btn-lg mx-auto" @click="start"><Play :size="18" fill="currentColor" />면접 시작</button>
           </div>
         </div>
@@ -405,7 +405,7 @@ const notice = computed(() => {
     <div v-else class="flex flex-1 items-center justify-center text-sub">면접 방을 여는 중입니다…</div>
 
     <Modal v-if="confirmEnd" title="면접을 종료할까요?" @close="confirmEnd = false">
-      <p v-if="locked" class="leading-relaxed text-sub">종료하면 평가 화면으로 넘어갑니다. 실시간 기록이 없는 면접이라 보고서는 만들지 않습니다.</p>
+      <p v-if="locked" class="leading-relaxed text-sub">종료하면 면접 후 화면으로 넘어갑니다. 실시간 기록이 없는 면접이라 보고서는 만들지 않습니다.</p>
       <p v-else class="leading-relaxed text-sub">종료하면 마이크가 꺼지고, 지금까지의 대화로 <b class="text-ink">{{ has('aiEvaluation') && !treeLayout ? 'AI 참고 평가와 보고서 초안' : '보고서 초안' }}</b>을 만듭니다. 종료한 뒤에는 이 방에서 다시 녹취할 수 없습니다.</p>
       <template #footer>
         <button class="btn" @click="confirmEnd = false">계속 진행</button>

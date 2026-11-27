@@ -11,7 +11,7 @@ const tabs = [
   { name: 'admin-setup', label: has('feedback1118') && mockData ? '등록' : '등록 · 매칭', icon: FileSpreadsheet },
   { name: 'admin-calendar', label: '일정 달력', icon: CalendarDays, feature: 'calendar' },
   { name: 'admin-quality', label: 'AI 품질', icon: Gauge, feature: 'quality' },
-  { name: 'admin-interviewers', label: '면접관 편차', icon: Scale, feature: 'interviewerStats' },
+  { name: 'admin-interviewers', label: '면접위원 편차', icon: Scale, feature: 'interviewerStats' },
   { name: 'admin-personas', label: '면접 페르소나', icon: Drama, feature: 'persona' },
   { name: 'admin-models', label: 'AI 모델', icon: Cpu, feature: 'modelSwitch' },
   { name: 'admin-system', label: '시스템 상태', icon: HeartPulse, feature: 'systemStatus' },

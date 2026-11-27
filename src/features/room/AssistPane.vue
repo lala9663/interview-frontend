@@ -62,7 +62,7 @@ const saveLabel = computed(() => ({ saving: '저장하는 중…', saved: '저�
       </header>
       <textarea
         class="min-h-0 flex-1 resize-none bg-transparent px-3.5 pb-3 text-[0.95rem] leading-relaxed placeholder:text-faint focus:outline-none"
-        placeholder="면접 중 떠오른 것을 적어 두세요. 나만 볼 수 있고, 면접 후 평가 화면에 그대로 이어집니다."
+        placeholder="면접 중 떠오른 것을 적어 두세요. 나만 볼 수 있고, 면접 후 화면에 그대로 이어집니다."
         aria-label="내 메모"
         :value="memo"
         :readonly="readonly"
